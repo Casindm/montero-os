@@ -5,7 +5,6 @@
 
 #include <stdint.h>
 
-
 typedef struct
 {
     uint16_t offset_low;
@@ -43,8 +42,6 @@ typedef struct {
 
 
 void idt_init(void);
-
-
 void idt_set_gate(
     uint8_t vector,
     void (*handler)(void),
@@ -53,9 +50,12 @@ void idt_set_gate(
 );
 
 
+void print_message(const char *message);
+void print_hex32(uint32_t value);
+void halt(void);
+
+
 void exception_handler(InterruptFrame *frame);
-void exception_divide_by_zero(void);
-void exception_general_protection_fault(uint32_t error_code);
 static void trigger_divide_by_zero(void);
 static void trigger_general_protection_fault(void);
 

@@ -1,10 +1,5 @@
 #include "idt.h"
 
-void print_message(const char *message);
-void print_hex32(uint32_t value);
-void halt(void);
-
-
 void kernel_main(void)
 {
     idt_init();
@@ -19,15 +14,17 @@ void kernel_main(void)
 
 void print_message(const char *message) 
 {
+    static int pointer = 0;
     volatile unsigned short *video = (volatile unsigned short *)0xB8000;
 
     for (unsigned int i = 0; message[i] != '\0'; i++) {
-        video[i] = (0x0F << 8) | (unsigned char)message[i];
+        video[pointer] = (0x0F << 8) | (unsigned char)message[i];
+        pointer++;
     }
 }
 
 
-static void print_hex32(uint32_t value)
+void print_hex32(uint32_t value)
 {
     const char digits[] = "0123456789ABCDEF";
     char buffer[11];
@@ -45,20 +42,6 @@ static void print_hex32(uint32_t value)
     buffer[10] = '\0';
 
     print_message(buffer);
-}
-
-
-void exception_divide_by_zero(void)
-{
-    print_message("EXCEPTION: Division By Zero");
-    halt();
-}
-
-
-void exception_general_protection_fault(uint32_t error_code)
-{
-    print_hex32(error_code);
-    halt();
 }
 
 

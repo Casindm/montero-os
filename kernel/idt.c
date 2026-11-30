@@ -1,7 +1,7 @@
 #include "idt.h"
 
-extern void isr0(void);
-extern void isr13(void);
+
+extern void (*isr_stub_table[18])(void);
 
 static IdtEntry idt[IDT_ENTRIES];
 
@@ -30,8 +30,14 @@ void idt_init(void)
     descriptor.limit = sizeof(idt) - 1;
     descriptor.base = (uint32_t)(uintptr_t)idt;
 
-    idt_set_gate(0, isr0, 0x08, 0x8E);
-    idt_set_gate(13, isr13, 0x08, 0x8E);
+    for (uint32_t i = 0; i < 18; i++) {
+        idt_set_gate(
+            i,
+            isr_stub_table[i],
+            0x08,
+            0x8E
+        );
+    }
 
     __asm__ volatile ("lidt %0" : : "m"(descriptor));
 }
@@ -39,15 +45,16 @@ void idt_init(void)
 
 void exception_handler(InterruptFrame *frame)
 {
-    if (frame->vector == 0) {
-        exception_divide_by_zero();
-    }
+    print_message("EXCEPTION: ");
+    print_hex32(frame->vector);
 
-    if (frame->vector == 13) {
-        exception_general_protection_fault(frame->error_code);
-    }
+    print_message("EIP: ");
+    print_hex32(frame->eip);
 
-    while (1) {
-        __asm__ volatile ("hlt");
+    print_message("ERROR: ");
+    print_hex32(frame->error_code);
+
+    while(1) {
+        __asm__ volatile ("cli; hlt");
     }
 }
