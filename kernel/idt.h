@@ -3,6 +3,7 @@
 
 #define IDT_ENTRIES 256
 
+#include "interrupts.h"
 #include <stdint.h>
 
 typedef struct
@@ -22,25 +23,6 @@ typedef struct
 } __attribute__((packed)) IdtDescriptor;
 
 
-typedef struct {
-    uint32_t edi;
-    uint32_t esi;
-    uint32_t ebp;
-    uint32_t esp;
-    uint32_t ebx;
-    uint32_t edx;
-    uint32_t ecx;
-    uint32_t eax;
-
-    uint32_t vector;
-    uint32_t error_code;
-
-    uint32_t eip;
-    uint32_t cs;
-    uint32_t eflags;
-} InterruptFrame;
-
-
 void idt_init(void);
 void idt_set_gate(
     uint8_t vector,
@@ -50,14 +32,8 @@ void idt_set_gate(
 );
 
 
-void print_message(const char *message);
-void print_hex32(uint32_t value);
 void halt(void);
-
-
 void exception_handler(InterruptFrame *frame);
-static void trigger_divide_by_zero(void);
-static void trigger_general_protection_fault(void);
 
 _Static_assert(sizeof(IdtEntry) == 8, "IdtEntry must be 8 bytes");
 _Static_assert(sizeof(IdtDescriptor) == 6, "IdtDescriptor must be 6 bytes");

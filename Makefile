@@ -10,7 +10,7 @@ BUILD := build
 # Opciones de compilación C
 CFLAGS := -m32 -std=gnu11 -ffreestanding -fno-pie -fno-pic \
           -fno-stack-protector -fno-builtin \
-          -Wall -Wextra -O0
+          -Wall -Wextra -O0 -g
 
 # Tamaños máximos
 BOOT_SIZE := 512
@@ -59,17 +59,21 @@ $(BUILD)/kernel_entry.o: kernel/entry.asm | $(BUILD)
 $(BUILD)/isr.o: kernel/isr.asm | $(BUILD)
 	$(NASM) -f elf32 $< -o $@
 
-$(BUILD)/kernel.o: kernel/kernel.c kernel/idt.h | $(BUILD)
+$(BUILD)/kernel.o: kernel/kernel.c kernel/idt.h kernel/console.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/idt.o: kernel/idt.c kernel/idt.h | $(BUILD)
+$(BUILD)/idt.o: kernel/idt.c kernel/idt.h kernel/interrupts.h kernel/console.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/kernel.elf: $(BUILD)/kernel_entry.o $(BUILD)/isr.o $(BUILD)/kernel.o $(BUILD)/idt.o kernel/linker.ld
+$(BUILD)/console.o: kernel/console.c kernel/console.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/kernel.elf: $(BUILD)/kernel_entry.o $(BUILD)/isr.o $(BUILD)/kernel.o $(BUILD)/idt.o $(BUILD)/console.o kernel/linker.ld
 	$(LD) -m elf_i386 -T kernel/linker.ld -o $@ \
 		$(BUILD)/kernel_entry.o \
 		$(BUILD)/kernel.o \
 		$(BUILD)/idt.o \
+		$(BUILD)/console.o \
 		$(BUILD)/isr.o
 	@size=$$(wc -c < $@ | tr -d '[:space:]'); \
 	if [ "$$size" -gt $(KERNEL_SIZE) ]; then \

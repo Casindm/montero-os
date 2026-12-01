@@ -1,7 +1,7 @@
 #include "idt.h"
+#include "console.h"
 
-
-extern void (*isr_stub_table[18])(void);
+extern void (*isr_stub_table[32])(void);
 
 static IdtEntry idt[IDT_ENTRIES];
 
@@ -30,7 +30,7 @@ void idt_init(void)
     descriptor.limit = sizeof(idt) - 1;
     descriptor.base = (uint32_t)(uintptr_t)idt;
 
-    for (uint32_t i = 0; i < 18; i++) {
+    for (uint32_t i = 0; i < 32; i++) {
         idt_set_gate(
             i,
             isr_stub_table[i],
@@ -54,7 +54,5 @@ void exception_handler(InterruptFrame *frame)
     print_message("ERROR: ");
     print_hex32(frame->error_code);
 
-    while(1) {
-        __asm__ volatile ("cli; hlt");
-    }
+    halt();
 }

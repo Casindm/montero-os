@@ -50,6 +50,22 @@ ISR_NOERR 15    ;
 ISR_NOERR 16    ; #MF — x87 Floating-Point Exception
 ISR_ERR   17    ; #AC — Alignment Check
 
+ISR_NOERR 18    ; #MC — Machine Check
+ISR_NOERR 19    ; #XM — SIMD Floating-Point Exception
+ISR_NOERR 20    ; #VE — Virtualization Exception
+ISR_ERR   21    ; #CP — Control Protection Exception
+
+ISR_NOERR 22    ; 
+ISR_NOERR 23    ; 
+ISR_NOERR 24    ; 
+ISR_NOERR 25    ; 
+ISR_NOERR 26    ; 
+ISR_NOERR 27    ; 
+
+ISR_NOERR 28    ; #HV — Hypervisor Injection Exception
+ISR_ERR   29    ; #VC — VMM Communication Exception
+ISR_ERR   30    ; #SX — Security Exception
+ISR_NOERR 31    ; 
 
 exception_common:
     ; Guardar registros generales.
@@ -92,17 +108,17 @@ isr_stub_table:
     dd isr15
     dd isr16
     dd isr17
-    ; dd isr18
-    ; dd isr19
-    ; dd isr20
-    ; dd isr21
-    ; dd isr22
-    ; dd isr23
-    ; dd isr24
-    ; dd isr25
-    ; dd isr26
-    ; dd isr27
-    ; dd isr28
-    ; dd isr29
-    ; dd isr30
-    ; dd isr31
+    dd isr18
+    dd isr19
+    dd isr20
+    dd isr21
+    dd isr22
+    dd isr23
+    dd isr24
+    dd isr25
+    dd isr26
+    dd isr27
+    dd isr28
+    dd isr29
+    dd isr30
+    dd isr31
