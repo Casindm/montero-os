@@ -3,15 +3,17 @@
 
 static void trigger_divide_by_zero(void);
 static void trigger_general_protection_fault(void);
+static void trigger_invalid_opcode(void);
 
 void kernel_main(void)
 {
+    // Definimos la IDT y Excepciones de CPU
     idt_init();
 
     print_message("Testing IDT...");
-
-    trigger_divide_by_zero();
+    // trigger_divide_by_zero();
     // trigger_general_protection_fault();
+    trigger_invalid_opcode();
 
     halt();
 }
@@ -42,9 +44,15 @@ static void trigger_general_protection_fault(void)
     );
 }
 
+
+static void trigger_invalid_opcode(void)
+{
+    __asm__ volatile ("ud2");
+}
+
 void halt(void)
 {
     while (1) {
-        __asm__ volatile ("hlt");
+        __asm__ volatile ("cli; hlt");
     }
 }

@@ -99,6 +99,6 @@ void print_message(const char *message)
 void halt(void)
 {
     while (1) {
-        __asm__ volatile ("hlt");
+        __asm__ volatile ("cli; hlt");
     }
 }

@@ -3,12 +3,12 @@
 
 void print_message(const char *message) 
 {
-    static int pointer = 0;
+    static int cursor = 0;
     volatile unsigned short *video = (volatile unsigned short *)0xB8000;
 
     for (unsigned int i = 0; message[i] != '\0'; i++) {
-        video[pointer] = (0x0F << 8) | (unsigned char)message[i];
-        pointer++;
+        video[cursor] = (0x0F << 8) | (unsigned char)message[i];
+        cursor++;
     }
 }
 
