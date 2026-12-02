@@ -1,54 +1,22 @@
 #include "idt.h"
+#include "pic.h"
 #include "console.h"
 
-static void trigger_divide_by_zero(void);
-static void trigger_general_protection_fault(void);
-static void trigger_invalid_opcode(void);
 
 void kernel_main(void)
 {
-    // Definimos la IDT y Excepciones de CPU
+    // Definimos la IDT y Excepciones de CPU (0x00-0x1F)
     idt_init();
 
-    print_message("Testing IDT...");
-    // trigger_divide_by_zero();
-    // trigger_general_protection_fault();
-    trigger_invalid_opcode();
+    // Inicializamos el Controlador de Interrupciones
+    // Remapeamos interrupciones hardware (0x20-0x2F)
+    print_message("Initializing PIC...");
+    pic_init();
+    print_message("PIC remapped!");
 
     halt();
 }
 
-
-static void trigger_divide_by_zero(void)
-{
-    __asm__ volatile (
-        "xorl %%edx, %%edx\n\t"
-        "movl $1, %%eax\n\t"
-        "xorl %%ecx, %%ecx\n\t"
-        "divl %%ecx\n\t"
-        :
-        :
-        : "eax", "ecx", "edx", "cc"
-    );
-}
-
-
-static void trigger_general_protection_fault(void)
-{
-    __asm__ volatile (
-        "movw $0x18, %%ax\n\t"
-        "movw %%ax, %%ds\n\t"
-        :
-        :
-        : "eax"
-    );
-}
-
-
-static void trigger_invalid_opcode(void)
-{
-    __asm__ volatile ("ud2");
-}
 
 void halt(void)
 {

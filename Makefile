@@ -59,22 +59,30 @@ $(BUILD)/kernel_entry.o: kernel/entry.asm | $(BUILD)
 $(BUILD)/isr.o: kernel/isr.asm | $(BUILD)
 	$(NASM) -f elf32 $< -o $@
 
-$(BUILD)/kernel.o: kernel/kernel.c kernel/idt.h kernel/console.h | $(BUILD)
+$(BUILD)/kernel.o: kernel/kernel.c kernel/idt.h kernel/pic.h kernel/console.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/idt.o: kernel/idt.c kernel/idt.h kernel/interrupts.h kernel/console.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(BUILD)/pic.o: kernel/pic.c kernel/pic.h kernel/io.h | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(BUILD)/console.o: kernel/console.c kernel/console.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/kernel.elf: $(BUILD)/kernel_entry.o $(BUILD)/isr.o $(BUILD)/kernel.o $(BUILD)/idt.o $(BUILD)/console.o kernel/linker.ld
+$(BUILD)/kernel.elf: \
+	$(BUILD)/kernel_entry.o $(BUILD)/isr.o \
+	$(BUILD)/kernel.o $(BUILD)/idt.o \
+	$(BUILD)/console.o $(BUILD)/pic.o \
+	kernel/linker.ld
 	$(LD) -m elf_i386 -T kernel/linker.ld -o $@ \
 		$(BUILD)/kernel_entry.o \
 		$(BUILD)/kernel.o \
+		$(BUILD)/isr.o \
 		$(BUILD)/idt.o \
-		$(BUILD)/console.o \
-		$(BUILD)/isr.o
+		$(BUILD)/pic.o \
+		$(BUILD)/console.o
 	@size=$$(wc -c < $@ | tr -d '[:space:]'); \
 	if [ "$$size" -gt $(KERNEL_SIZE) ]; then \
 		echo "ERROR: El Kernel ELF supera $(KERNEL_SIZE) bytes"; \

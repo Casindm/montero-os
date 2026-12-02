@@ -39,7 +39,12 @@ void idt_init(void)
         );
     }
 
-    __asm__ volatile ("lidt %0" : : "m"(descriptor));
+    __asm__ volatile (
+        "lidt %0" 
+        : 
+        : 
+        "m"(descriptor)
+    );
 }
 
 
