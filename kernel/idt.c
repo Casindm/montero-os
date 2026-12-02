@@ -2,6 +2,7 @@
 #include "console.h"
 
 extern void (*isr_stub_table[32])(void);
+extern void (*irq_stub_table[16])(void);
 
 static IdtEntry idt[IDT_ENTRIES];
 
@@ -34,6 +35,15 @@ void idt_init(void)
         idt_set_gate(
             i,
             isr_stub_table[i],
+            0x08,
+            0x8E
+        );
+    }
+
+    for (uint32_t i = 0; i < 16; i++) {
+        idt_set_gate(
+            32 + i,
+            irq_stub_table[i],
             0x08,
             0x8E
         );

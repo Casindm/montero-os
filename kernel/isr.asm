@@ -3,6 +3,7 @@ bits 32
 section .text
 
 extern exception_handler
+extern irq_handler
 
 %macro ISR_NOERR 1
 global isr%1
@@ -25,6 +26,19 @@ isr%1:
     ; Número de vector.
     push dword %1
     jmp exception_common
+%endmacro
+
+
+%macro IRQ_STUB 1
+global irq%1
+
+irq%1:
+    cli
+    ; Las IRQ hardware no tienen error code de CPU.
+    push dword 0
+    ; Vector = 0x20 + número de IRQ.
+    push dword (32 + %1)
+    jmp irq_common
 %endmacro
 
 
@@ -67,6 +81,25 @@ ISR_ERR   29    ; #VC — VMM Communication Exception
 ISR_ERR   30    ; #SX — Security Exception
 ISR_NOERR 31    ; 
 
+
+IRQ_STUB 0
+IRQ_STUB 1
+IRQ_STUB 2
+IRQ_STUB 3
+IRQ_STUB 4
+IRQ_STUB 5
+IRQ_STUB 6
+IRQ_STUB 7
+IRQ_STUB 8
+IRQ_STUB 9
+IRQ_STUB 10
+IRQ_STUB 11
+IRQ_STUB 12
+IRQ_STUB 13
+IRQ_STUB 14
+IRQ_STUB 15
+
+
 exception_common:
     ; Guardar registros generales.
     pushad
@@ -82,6 +115,23 @@ exception_common:
     add esp, 8
 
     ; Restaurar EIP, CS y EFLAGS.
+    iret
+
+irq_common:
+    ; Guardar registros generales.
+    pushad
+
+    ; Pasar el contexto a C.
+    push esp
+    call irq_handler
+    add esp, 4
+
+    ; Restaurar registros.
+    popad
+    ; Eliminar vector y error code ficticio.
+    add esp, 8
+
+    ; Volver al código interrumpido.
     iret
 
 
@@ -122,3 +172,24 @@ isr_stub_table:
     dd isr29
     dd isr30
     dd isr31
+
+
+global irq_stub_table
+
+irq_stub_table:
+    dd irq0
+    dd irq1
+    dd irq2
+    dd irq3
+    dd irq4
+    dd irq5
+    dd irq6
+    dd irq7
+    dd irq8
+    dd irq9
+    dd irq10
+    dd irq11
+    dd irq12
+    dd irq13
+    dd irq14
+    dd irq15

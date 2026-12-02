@@ -44,3 +44,24 @@ void pic_init(void)
     outb(PIC1_DATA, 0xFF);
     outb(PIC2_DATA, 0xFF);
 }
+
+
+void pic_send_eoi(uint8_t irq)
+{
+    if (irq >= 8) {
+        // IRQ del PIC esclavo.
+        outb(PIC2_COMMAND, 0x20);
+    }
+
+    // EOI al PIC maestro.
+    outb(PIC1_COMMAND, 0x20);
+}
+
+
+void irq_handler(InterruptFrame *frame)
+{
+    uint8_t irq = frame->vector - 0x20;
+
+    // Por ahora, únicamente confirmamos la IRQ al PIC.
+    pic_send_eoi(irq);
+}

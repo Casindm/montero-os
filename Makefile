@@ -65,7 +65,7 @@ $(BUILD)/kernel.o: kernel/kernel.c kernel/idt.h kernel/pic.h kernel/console.h | 
 $(BUILD)/idt.o: kernel/idt.c kernel/idt.h kernel/interrupts.h kernel/console.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/pic.o: kernel/pic.c kernel/pic.h kernel/io.h | $(BUILD)
+$(BUILD)/pic.o: kernel/pic.c kernel/pic.h kernel/io.h kernel/interrupts.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/console.o: kernel/console.c kernel/console.h | $(BUILD)
