@@ -1,4 +1,5 @@
 #include "pic.h"
+#include "pit.h"
 #include "io.h"
 
 #define PIC1_COMMAND 0x20
@@ -58,10 +59,37 @@ void pic_send_eoi(uint8_t irq)
 }
 
 
+void pic_set_mask(uint8_t irq, bool masked)
+{
+    uint16_t port;
+    uint8_t bit = irq % 8;
+
+    // Seleccionamos PIC maestro o esclavo
+    if (irq < 8)
+        port = PIC1_DATA;
+    else
+        port = PIC2_DATA;
+
+    // Obtenemos la máscara actual del PIC
+    uint8_t mask = inb(port);
+
+    // Aplicamos los cambios a la máscara
+    if (masked)
+        mask |= (1u << bit);
+    else
+        mask &= ~(1u << bit);
+
+    // Enviamos la nueva máscara al PIC
+    outb(port, mask);
+}
+
+
 void irq_handler(InterruptFrame *frame)
 {
     uint8_t irq = frame->vector - 0x20;
 
-    // Por ahora, únicamente confirmamos la IRQ al PIC.
+    if (irq == 0)
+        pit_irq_handler();
+
     pic_send_eoi(irq);
 }

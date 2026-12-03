@@ -1,6 +1,6 @@
 #include "idt.h"
 #include "pic.h"
-#include "console.h"
+#include "pit.h"
 
 
 void kernel_main(void)
@@ -9,12 +9,19 @@ void kernel_main(void)
     idt_init();
 
     // Inicializamos el Controlador de Interrupciones
-    // Remapeamos interrupciones hardware (0x20-0x2F)
-    print_message("Initializing PIC...");
     pic_init();
-    print_message("PIC remapped!");
 
-    halt();
+    // Inicializamos las Interrupciones de Temporizador
+    pit_init(100);
+
+    // Desenmascaramos IRQ 0 del PIC
+    pic_set_mask(0, false);
+
+    // Activamos las interrupciones en la CPU
+    __asm__ volatile("sti");
+
+    while (1)
+        __asm__ volatile("hlt");
 }
 
 
