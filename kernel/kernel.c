@@ -1,6 +1,8 @@
 #include "idt.h"
 #include "pic.h"
 #include "pit.h"
+#include "keyboard.h"
+#include "console.h"
 
 
 void kernel_main(void)
@@ -14,8 +16,19 @@ void kernel_main(void)
     // Inicializamos las Interrupciones de Temporizador
     pit_init(100);
 
+    // Inicializamos las Interrupciones por Teclado
+    if (!keyboard_init())
+    {
+        print_message("Keyboard initialization failed!");
+        halt();
+    }
+
     // Desenmascaramos IRQ 0 del PIC
     pic_set_mask(0, false);
+    // Desenmascaramos IRQ 1 del Teclado
+    pic_set_mask(1, false);
+
+    print_message("Keyboard initialized!");
 
     // Activamos las interrupciones en la CPU
     __asm__ volatile("sti");

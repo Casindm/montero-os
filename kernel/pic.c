@@ -1,6 +1,7 @@
 #include "pic.h"
-#include "pit.h"
 #include "io.h"
+#include "pit.h"
+#include "keyboard.h"
 
 #define PIC1_COMMAND 0x20
 #define PIC1_DATA    0x21
@@ -90,6 +91,9 @@ void irq_handler(InterruptFrame *frame)
 
     if (irq == 0)
         pit_irq_handler();
+
+    if (irq == 1)
+        keyboard_irq_handler();
 
     pic_send_eoi(irq);
 }
